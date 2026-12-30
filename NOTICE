@@ -1,0 +1,16 @@
+Scrcpy Clone .NET
+Copyright (c) 2026 Akio Hamada
+
+This project is an independent C# (.NET 8 / WPF) rewrite of the desktop client
+for scrcpy, communicating with the original scrcpy-server (v5.2).
+
+Original scrcpy project:
+  https://github.com/Genymobile/scrcpy
+  Copyright (C) 2018-2026 Genymobile
+  Copyright (C) 2018-2026 Romain Vimont (rom1v)
+  Licensed under the Apache License, Version 2.0.
+
+Third-party libraries:
+  - Sdcb.FFmpeg / FFmpeg (LGPL / GPL) — https://github.com/sdcb/Sdcb.FFmpeg
+  - NAudio (MIT) — https://github.com/naudio/NAudio
+  - Android SDK Platform Tools (adb) — Google LLC

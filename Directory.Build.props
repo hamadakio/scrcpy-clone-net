@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Authors>Akio Hamada</Authors>
+    <Company>Akio Hamada</Company>
+    <Product>Scrcpy Clone .NET</Product>
+    <RepositoryUrl>https://github.com/hamadakio/scrcpy-clone-net</RepositoryUrl>
+    <Copyright>Copyright (c) 2026 Akio Hamada. Original scrcpy by Romain Vimont / Genymobile.</Copyright>
+  </PropertyGroup>
+</Project>
