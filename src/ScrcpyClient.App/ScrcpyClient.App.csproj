@@ -11,6 +11,7 @@
     <AssemblyName>ScrcpyClient</AssemblyName>
     <RootNamespace>ScrcpyClient</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="..\..\assets\app.ico" Link="Assets\app.ico" />
     <Content Include="..\..\assets\scrcpy-server" Link="assets\scrcpy-server" Condition="Exists('..\..\assets\scrcpy-server')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

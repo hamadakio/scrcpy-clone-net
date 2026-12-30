@@ -9,6 +9,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>ScrcpyCloneSetup</AssemblyName>
     <RootNamespace>ScrcpyClient.Installer</RootNamespace>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\app.ico" Link="Assets\app.ico" />
+  </ItemGroup>
 
 </Project>
