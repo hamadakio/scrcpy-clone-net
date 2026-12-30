@@ -1,10 +1,13 @@
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Shell;
 using System.Windows.Threading;
 using ScrcpyClient.Adb;
 using ScrcpyClient.Input;
@@ -61,10 +64,61 @@ public partial class MainWindow : Window
 
     private Rect _restoreBounds;
     private WindowState _restoreState = WindowState.Normal;
+    private WindowChrome? _savedWindowChrome;
+
+    private const int WM_GETMINMAXINFO = 0x0024;
+    private const uint MONITOR_DEFAULTTONEAREST = 0x00000002;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT
+    {
+        public int X;
+        public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MINMAXINFO
+    {
+        public POINT ptReserved;
+        public POINT ptMaxSize;
+        public POINT ptMaxPosition;
+        public POINT ptMinTrackSize;
+        public POINT ptMaxTrackSize;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MONITORINFO
+    {
+        public int cbSize;
+        public RECT rcMonitor;
+        public RECT rcWork;
+        public uint dwFlags;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
 
     public MainWindow()
     {
         InitializeComponent();
+
+        SourceInitialized += (_, _) =>
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
+        };
 
         _toastTimer.Interval = TimeSpan.FromSeconds(2.8);
         _toastTimer.Tick += (_, _) =>
@@ -866,6 +920,44 @@ public partial class MainWindow : Window
         }
     }
 
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_GETMINMAXINFO)
+        {
+            var monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+            if (monitor != IntPtr.Zero)
+            {
+                var monitorInfo = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+                if (GetMonitorInfo(monitor, ref monitorInfo))
+                {
+                    var mmi = Marshal.PtrToStructure<MINMAXINFO>(lParam);
+                    var rcMonitor = monitorInfo.rcMonitor;
+                    var rcWork = monitorInfo.rcWork;
+
+                    if (_isFullscreen)
+                    {
+                        mmi.ptMaxPosition.X = 0;
+                        mmi.ptMaxPosition.Y = 0;
+                        mmi.ptMaxSize.X = rcMonitor.Right - rcMonitor.Left;
+                        mmi.ptMaxSize.Y = rcMonitor.Bottom - rcMonitor.Top;
+                    }
+                    else
+                    {
+                        mmi.ptMaxPosition.X = rcWork.Left - rcMonitor.Left;
+                        mmi.ptMaxPosition.Y = rcWork.Top - rcMonitor.Top;
+                        mmi.ptMaxSize.X = rcWork.Right - rcWork.Left;
+                        mmi.ptMaxSize.Y = rcWork.Bottom - rcWork.Top;
+                    }
+
+                    Marshal.StructureToPtr(mmi, lParam, true);
+                    handled = true;
+                }
+            }
+        }
+
+        return IntPtr.Zero;
+    }
+
     private void ToggleFullscreen()
     {
         _isFullscreen = !_isFullscreen;
@@ -873,12 +965,28 @@ public partial class MainWindow : Window
         {
             _restoreState = WindowState;
             _restoreBounds = new Rect(Left, Top, Width, Height);
+            _savedWindowChrome ??= WindowChrome.GetWindowChrome(this);
+
+            WindowChrome.SetWindowChrome(this, null);
+            ResizeMode = ResizeMode.NoResize;
+            WindowStyle = WindowStyle.None;
+            if (WindowState == WindowState.Maximized)
+                WindowState = WindowState.Normal;
             WindowState = WindowState.Maximized;
             ShowToast("Tela cheia — pressione F11 para sair");
         }
         else
         {
-            WindowState = _restoreState == WindowState.Maximized ? WindowState.Normal : _restoreState;
+            WindowState = WindowState.Normal;
+            ResizeMode = ResizeMode.CanResize;
+            WindowChrome.SetWindowChrome(this, _savedWindowChrome ?? new WindowChrome
+            {
+                CaptionHeight = 0,
+                ResizeBorderThickness = new Thickness(6),
+                CornerRadius = new CornerRadius(8),
+                GlassFrameThickness = new Thickness(0),
+            });
+
             if (_restoreBounds.Width > 0 && _restoreBounds.Height > 0)
             {
                 Left = _restoreBounds.Left;
