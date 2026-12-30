@@ -19,7 +19,7 @@ namespace ScrcpyClient;
 
 public partial class MainWindow : Window
 {
-    private const double SidebarWidth = 52;
+    private const double SidebarWidth = 64;
 
     private readonly AdbManager _adb = new();
     private readonly BluetoothA2dpSinkService _btAudio = new();
@@ -813,6 +813,8 @@ public partial class MainWindow : Window
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 
+    private void FullscreenButton_Click(object sender, RoutedEventArgs e) => ToggleFullscreen();
+
     private void PowerButton_Click(object sender, RoutedEventArgs e)
     {
         if (_control is null)
@@ -1110,18 +1112,23 @@ public partial class MainWindow : Window
             AudioSidebarIcon.Fill = activeGreen;
             AudioStatusDot.Fill = activeGreen;
             AudioPopupStatusDot.Fill = activeGreen;
+            AudioBadgeDot.Fill = activeGreen;
+            AudioBadgeDot.Visibility = Visibility.Visible;
         }
         else if (activeAny && muted)
         {
             AudioSidebarIcon.Fill = amber;
             AudioStatusDot.Fill = amber;
             AudioPopupStatusDot.Fill = amber;
+            AudioBadgeDot.Fill = amber;
+            AudioBadgeDot.Visibility = Visibility.Visible;
         }
         else
         {
             AudioSidebarIcon.Fill = normalFg;
             AudioStatusDot.Fill = idleDot;
             AudioPopupStatusDot.Fill = idleDot;
+            AudioBadgeDot.Visibility = Visibility.Collapsed;
         }
 
         if (_nativeAudioActive)
