@@ -136,4 +136,16 @@ public sealed class AdbParserTests
         Assert.Equal(expected, entry.FormattedSize);
         Assert.Equal("Pasta", new AdbRemoteEntry("dir", "/sdcard/dir", true, 0, "2026-01-01 12:00").FormattedSize);
     }
+
+    [Theory]
+    [InlineData("immersive.navigation=*", true)]
+    [InlineData("immersive.navigation=*,-com.sec.android.app.launcher", true)]
+    [InlineData("immersive.full=*", true)]
+    [InlineData("immersive.status=*", false)]
+    [InlineData("null", false)]
+    [InlineData("", false)]
+    public void IsImmersiveNavHidden_DetectsImmersiveStates(string policy, bool expected)
+    {
+        Assert.Equal(expected, AdbParser.IsImmersiveNavHidden(policy));
+    }
 }

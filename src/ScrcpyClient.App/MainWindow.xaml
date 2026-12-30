@@ -614,6 +614,28 @@
                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                   Width="15" Height="15" Stretch="Uniform" />
                         </Button>
+
+                        <!-- Hide/Show Android On-Screen Navigation Bar -->
+                        <Button x:Name="NavBarToggleButton"
+                                Style="{StaticResource SidebarIconButtonStyle}"
+                                ToolTip="Esconder botões de navegação do celular (Alt+N)"
+                                Click="ToggleAndroidNavBar_Click">
+                            <Grid Width="24" Height="22">
+                                <Path x:Name="NavBarToggleIcon"
+                                      Data="M3,5H21V15H3V5M5,7V13H19V7H5M4,17H20V19H4V17Z"
+                                      Fill="{StaticResource TextPrimaryBrush}"
+                                      Width="19" Height="19" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Ellipse x:Name="NavBarHiddenDot"
+                                         Width="7" Height="7"
+                                         Fill="{StaticResource AccentBlueBrush}"
+                                         Stroke="{StaticResource BgSidebarBrush}"
+                                         StrokeThickness="1"
+                                         HorizontalAlignment="Right"
+                                         VerticalAlignment="Top"
+                                         Visibility="Collapsed" />
+                            </Grid>
+                        </Button>
                     </StackPanel>
                 </ScrollViewer>
 
@@ -914,6 +936,10 @@
                             <Button Content="Desligar / Ligar tela física (Alt+O)"
                                     Style="{StaticResource MenuActionButtonStyle}"
                                     Click="TogglePhysicalScreen_Click" />
+                            <Button x:Name="MoreNavBarToggleButton"
+                                    Content="Esconder botões do celular (Alt+N)"
+                                    Style="{StaticResource MenuActionButtonStyle}"
+                                    Click="ToggleAndroidNavBar_Click" />
                             <Button Content="Expandir notificações"
                                     Style="{StaticResource MenuActionButtonStyle}"
                                     Click="ExpandNotifications_Click" />

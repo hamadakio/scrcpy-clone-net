@@ -407,4 +407,36 @@ public sealed class AdbManager
             seconds.ToString(),
         ], ct).ConfigureAwait(false);
     }
+
+    public async Task<bool> GetAndroidNavBarHiddenAsync(string serial, int apiLevel, CancellationToken ct = default)
+    {
+        if (apiLevel >= 30)
+        {
+            var res = await RunAdbAsync(["-s", serial, "shell", "cmd", "overlay", "list"], ct).ConfigureAwait(false);
+            return res.Success && res.StdOut.Contains("[x] com.android.internal.systemui.navbar.gestural", StringComparison.OrdinalIgnoreCase);
+        }
+        else
+        {
+            var res = await RunAdbAsync(["-s", serial, "shell", "settings", "get", "global", "policy_control"], ct).ConfigureAwait(false);
+            return res.Success && AdbParser.IsImmersiveNavHidden(res.StdOut);
+        }
+    }
+
+    public async Task<AdbCommandResult> SetAndroidNavBarHiddenAsync(string serial, int apiLevel, bool hide, CancellationToken ct = default)
+    {
+        if (apiLevel >= 30)
+        {
+            string overlay = hide
+                ? "com.android.internal.systemui.navbar.gestural"
+                : "com.android.internal.systemui.navbar.threebutton";
+            return await RunAdbAsync(["-s", serial, "shell", "cmd", "overlay", "enable", overlay], ct).ConfigureAwait(false);
+        }
+
+        if (hide)
+        {
+            return await RunAdbAsync(["-s", serial, "shell", "settings", "put", "global", "policy_control", "immersive.navigation=*"], ct).ConfigureAwait(false);
+        }
+
+        return await RunAdbAsync(["-s", serial, "shell", "settings", "delete", "global", "policy_control"], ct).ConfigureAwait(false);
+    }
 }

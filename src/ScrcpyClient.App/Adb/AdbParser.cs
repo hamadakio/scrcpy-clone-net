@@ -213,4 +213,14 @@ public static partial class AdbParser
 
         return ulong.TryParse(normalized, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out address);
     }
+
+    public static bool IsImmersiveNavHidden(string? policyControlValue)
+    {
+        if (string.IsNullOrWhiteSpace(policyControlValue))
+            return false;
+
+        var val = policyControlValue.Trim();
+        return val.Contains("immersive.navigation=*", StringComparison.OrdinalIgnoreCase)
+            || val.Contains("immersive.full=*", StringComparison.OrdinalIgnoreCase);
+    }
 }

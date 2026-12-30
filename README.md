@@ -157,6 +157,7 @@ scrcpy-clone-net/
 | Home | Botão do meio do mouse ou `Alt + H` |
 | Power | `Alt + P` |
 | Desligar / ligar tela física (espelhando) | `Alt + O` |
+| Esconder / mostrar botões de navegação do celular | `Alt + N` |
 | Rotacionar celular (90°) | `Alt + R` |
 | Rotacionar apenas a janela local | `Alt + ←` / `Alt + →` |
 | Capturar tela (PNG + Clipboard) | `Alt + S` |

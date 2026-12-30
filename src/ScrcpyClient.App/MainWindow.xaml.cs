@@ -52,6 +52,7 @@ public partial class MainWindow : Window
     private bool _isSidebarVisible = true;
     private bool _isFullscreen;
     private bool _physicalScreenOff;
+    private bool _androidNavBarHidden;
     private bool _isTouching;
     private bool _isConnecting;
     private bool _isClosing;
@@ -302,6 +303,7 @@ public partial class MainWindow : Window
             _clientRotationDegrees = 0;
             VideoRotateTransform.Angle = 0;
             _physicalScreenOff = false;
+            _androidNavBarHidden = false;
             _nativeAudioActive = false;
             _activeAudioCodec = string.Empty;
 
@@ -367,6 +369,7 @@ public partial class MainWindow : Window
             _statsTimer.Start();
             UpdateAudioVisualState();
             UpdateStatsDisplay();
+            _ = RefreshAndroidNavBarStateAsync(device);
 
             if (wantAudio && !device.SupportsNativeScrcpyAudio)
             {
@@ -1347,6 +1350,69 @@ public partial class MainWindow : Window
 
     // ================= MORE POPUP ACTIONS =================
 
+    private async Task RefreshAndroidNavBarStateAsync(AdbDevice device)
+    {
+        try
+        {
+            bool hidden = await _adb.GetAndroidNavBarHiddenAsync(device.Serial, device.ApiLevel);
+            _androidNavBarHidden = hidden;
+            await Dispatcher.InvokeAsync(UpdateNavBarToggleVisual);
+        }
+        catch
+        {
+            // Ignore read failure
+        }
+    }
+
+    private async void ToggleAndroidNavBar_Click(object sender, RoutedEventArgs e)
+    {
+        MorePopup.IsOpen = false;
+        await ToggleAndroidNavBarAsync();
+    }
+
+    private async Task ToggleAndroidNavBarAsync()
+    {
+        var device = GetTargetDeviceOrWarn();
+        if (device is null)
+            return;
+
+        bool nextHidden = !_androidNavBarHidden;
+        var res = await _adb.SetAndroidNavBarHiddenAsync(device.Serial, device.ApiLevel, nextHidden);
+        if (res.Success)
+        {
+            _androidNavBarHidden = nextHidden;
+            UpdateNavBarToggleVisual();
+            ShowToast(nextHidden
+                ? "Botões do celular ocultos (Alt+N para mostrar)"
+                : "Botões do celular visíveis");
+        }
+        else
+        {
+            ShowToast($"Não foi possível alterar os botões do celular: {res.StdErr} {res.StdOut}".Trim());
+        }
+    }
+
+    private void UpdateNavBarToggleVisual()
+    {
+        var accent = (Brush)FindResource("AccentBlueBrush");
+        var normal = (Brush)FindResource("TextPrimaryBrush");
+
+        if (_androidNavBarHidden)
+        {
+            NavBarToggleIcon.Fill = accent;
+            NavBarHiddenDot.Visibility = Visibility.Visible;
+            NavBarToggleButton.ToolTip = "Mostrar botões de navegação do celular (Alt+N)";
+            MoreNavBarToggleButton.Content = "Mostrar botões do celular (Alt+N)";
+        }
+        else
+        {
+            NavBarToggleIcon.Fill = normal;
+            NavBarHiddenDot.Visibility = Visibility.Collapsed;
+            NavBarToggleButton.ToolTip = "Esconder botões de navegação do celular (Alt+N)";
+            MoreNavBarToggleButton.Content = "Esconder botões do celular (Alt+N)";
+        }
+    }
+
     private void TogglePhysicalScreen_Click(object sender, RoutedEventArgs e)
     {
         MorePopup.IsOpen = false;
@@ -1667,6 +1733,10 @@ public partial class MainWindow : Window
                     return;
                 case Key.O when _control is not null:
                     TogglePhysicalScreen();
+                    e.Handled = true;
+                    return;
+                case Key.N:
+                    await ToggleAndroidNavBarAsync();
                     e.Handled = true;
                     return;
                 case Key.S when _bitmap is not null:
