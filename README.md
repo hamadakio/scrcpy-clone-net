@@ -37,6 +37,8 @@ Foco em **tela 100% livre**, **barra lateral retrátil estilo emulador Android**
   - Expandir notificações, configurações rápidas e recolher painéis.
   - Sempre no topo, envio de clipboard do PC para o celular e troca de dispositivo.
 - **Entrada completa**: cliques, arrastes, scroll, teclado com suporte a acentos PT-BR, botão direito (`Voltar / Acordar`), botão do meio (`Home`) e **Drag & Drop** (`.apk` instala; outros arquivos vão para `/sdcard/Download/`).
+- **Instalador de APK dedicado**: selecione ou arraste um ou mais `.apk`, com suporte a `-r` (substituir mantendo dados), `-d` (downgrade), `-g` (conceder permissões) e **Split APK (`install-multiple`)**, acompanhando o log completo da instalação.
+- **Transferência de Arquivos bidirecional (PC ↔ Celular)**: navegue pelas pastas do Android (atalhos rápidos `Download`, `DCIM`, `Pictures`, `Documents`, `Music`, `/sdcard`), envie arquivos/pastas (inclusive por Drag & Drop), baixe arquivos selecionados para o PC e crie novas pastas. Funciona tanto conectado ao espelhamento quanto direto pela tela inicial.
 - **Conexão USB e Wi-Fi** (TCP/IP).
 - **Áudio exclusivamente no PC (mudo no celular) — 3 soluções integradas** no painel **`🎧`**:
   1. **USB / Wi-Fi Nativo (Android 11+)**: usa `audio_source=output` (`REMOTE_SUBMIX`) do `scrcpy-server` — redireciona 100% do áudio para o PC e silencia o alto-falante do celular automaticamente.

@@ -299,6 +299,27 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- Quick File Transfer & APK Tools (works even before mirroring) -->
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0"
+                                    Content="Transferir Arquivos"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="10,7"
+                                    ToolTip="Enviar e baixar arquivos entre PC e celular"
+                                    Click="OpenFileTransfer_Click" />
+                            <Button Grid.Column="2"
+                                    Content="Instalar APK"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="10,7"
+                                    ToolTip="Instalar arquivos .apk ou split APKs no celular"
+                                    Click="InstallApkMenu_Click" />
+                        </Grid>
+
                         <Button x:Name="ConnectButton"
                                 Content="Conectar ao Celular"
                                 Style="{StaticResource PrimaryButtonStyle}"
@@ -521,6 +542,15 @@
                                 ToolTip="Capturar tela (Alt+S)"
                                 Click="ScreenshotButton_Click">
                             <Path Data="M4,4H7L9,2H15L17,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Width="19" Height="19" Stretch="Uniform" />
+                        </Button>
+
+                        <!-- Files & APK Transfer -->
+                        <Button Style="{StaticResource SidebarIconButtonStyle}"
+                                ToolTip="Transferir arquivos e instalar APK"
+                                Click="OpenFileTransfer_Click">
+                            <Path Data="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4M14,15V17H11V15H9L12.5,11.5L16,15H14M20,18H4V8H20V18Z"
                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                   Width="19" Height="19" Stretch="Uniform" />
                         </Button>
@@ -868,6 +898,12 @@
                                     Style="{StaticResource MenuActionButtonStyle}"
                                     Foreground="#7FD9A7"
                                     Click="OpenAudioPopup_Click" />
+                            <Button Content="Instalar APK..."
+                                    Style="{StaticResource MenuActionButtonStyle}"
+                                    Click="InstallApkMenu_Click" />
+                            <Button Content="Transferir arquivos (PC ↔ Celular)..."
+                                    Style="{StaticResource MenuActionButtonStyle}"
+                                    Click="OpenFileTransfer_Click" />
                             <Button Content="Verificar atualizações..."
                                     Style="{StaticResource MenuActionButtonStyle}"
                                     Foreground="#9ED0FF"

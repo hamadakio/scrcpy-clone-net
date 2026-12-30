@@ -83,4 +83,57 @@ public sealed class AdbParserTests
     {
         Assert.Equal(expected, BluetoothA2dpSinkService.ExtractMacHexFromDeviceId(deviceId));
     }
+
+    [Fact]
+    public void ParseLsOutput_ParsesDirectoriesFilesSymlinksAndSpaces()
+    {
+        const string ls = """
+            total 120
+            drwxrwx--x 28 root sdcard_rw 4096 2026-12-23 08:21 .
+            drwx--x--x  4 root sdcard_rw 4096 2021-01-22 16:05 ..
+            drwxrwx--x  2 root sdcard_rw 4096 2026-12-30 14:56 .UMobile
+            -rw-rw----  1 root sdcard_rw   39 2021-03-29 22:37 .a.dat
+            drwxrwx--x  5 root sdcard_rw 4096 2025-08-28 14:11 Download
+            -rw-rw----  1 root sdcard_rw 2048 2026-01-10 11:22 meu arquivo de teste.pdf
+            lrwxrwxrwx  1 root root        21 1969-12-31 21:00 sdcard -> /storage/self/primary
+            """;
+
+        var entries = AdbParser.ParseLsOutput(ls, "/sdcard/");
+
+        Assert.Equal(5, entries.Count);
+        // Directories first, case-insensitive
+        Assert.True(entries[0].IsDirectory);
+        Assert.Equal(".UMobile", entries[0].Name);
+        Assert.True(entries[0].IsHidden);
+        Assert.Equal("/sdcard/.UMobile", entries[0].FullPath);
+
+        Assert.Equal("Download", entries[1].Name);
+        Assert.True(entries[1].IsDirectory);
+        Assert.Equal("/sdcard/Download", entries[1].FullPath);
+
+        Assert.Equal("sdcard", entries[2].Name);
+        Assert.True(entries[2].IsDirectory);
+        Assert.Equal("/sdcard/sdcard", entries[2].FullPath);
+
+        Assert.Equal(".a.dat", entries[3].Name);
+        Assert.False(entries[3].IsDirectory);
+        Assert.True(entries[3].IsHidden);
+        Assert.Equal(39, entries[3].SizeBytes);
+
+        Assert.Equal("meu arquivo de teste.pdf", entries[4].Name);
+        Assert.False(entries[4].IsDirectory);
+        Assert.Equal(2048, entries[4].SizeBytes);
+        Assert.Equal("/sdcard/meu arquivo de teste.pdf", entries[4].FullPath);
+    }
+
+    [Theory]
+    [InlineData(512, "512 B")]
+    [InlineData(2048, "2 KB")]
+    [InlineData(5242880, "5 MB")]
+    public void AdbRemoteEntry_FormatsSizesCleanly(long bytes, string expected)
+    {
+        var entry = new AdbRemoteEntry("file.bin", "/sdcard/file.bin", false, bytes, "2026-01-01 12:00");
+        Assert.Equal(expected, entry.FormattedSize);
+        Assert.Equal("Pasta", new AdbRemoteEntry("dir", "/sdcard/dir", true, 0, "2026-01-01 12:00").FormattedSize);
+    }
 }

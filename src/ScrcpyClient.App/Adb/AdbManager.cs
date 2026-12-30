@@ -323,14 +323,65 @@ public sealed class AdbManager
         return await RunAdbAsync(["-s", serial, "tcpip", port.ToString()], ct).ConfigureAwait(false);
     }
 
-    public async Task<AdbCommandResult> InstallApkAsync(string serial, string localPath, CancellationToken ct = default)
+    private static string EscapeShellSingleQuote(string value)
+        => $"'{value.Replace("'", "'\\''")}'";
+
+    public async Task<AdbCommandResult> InstallApkAsync(
+        string serial,
+        string localPath,
+        bool replaceExisting = true,
+        bool allowDowngrade = false,
+        bool grantPermissions = false,
+        CancellationToken ct = default)
     {
-        return await RunAdbAsync(["-s", serial, "install", "-r", localPath], ct).ConfigureAwait(false);
+        var args = new List<string> { "-s", serial, "install" };
+        if (replaceExisting) args.Add("-r");
+        if (allowDowngrade) args.Add("-d");
+        if (grantPermissions) args.Add("-g");
+        args.Add(localPath);
+        return await RunAdbAsync(args, ct).ConfigureAwait(false);
+    }
+
+    public async Task<AdbCommandResult> InstallMultipleApksAsync(
+        string serial,
+        IReadOnlyList<string> localPaths,
+        bool replaceExisting = true,
+        bool allowDowngrade = false,
+        bool grantPermissions = false,
+        CancellationToken ct = default)
+    {
+        var args = new List<string> { "-s", serial, "install-multiple" };
+        if (replaceExisting) args.Add("-r");
+        if (allowDowngrade) args.Add("-d");
+        if (grantPermissions) args.Add("-g");
+        args.AddRange(localPaths);
+        return await RunAdbAsync(args, ct).ConfigureAwait(false);
     }
 
     public async Task<AdbCommandResult> PushFileAsync(string serial, string localPath, string remoteDir = "/sdcard/Download/", CancellationToken ct = default)
     {
         return await RunAdbAsync(["-s", serial, "push", localPath, remoteDir], ct).ConfigureAwait(false);
+    }
+
+    public async Task<AdbCommandResult> PullFileAsync(string serial, string remotePath, string localDestPath, CancellationToken ct = default)
+    {
+        return await RunAdbAsync(["-s", serial, "pull", remotePath, localDestPath], ct).ConfigureAwait(false);
+    }
+
+    public async Task<List<AdbRemoteEntry>> ListRemoteDirectoryAsync(string serial, string remotePath, CancellationToken ct = default)
+    {
+        string normalized = AdbParser.NormalizeRemotePath(remotePath);
+        string lsTarget = normalized == "/" ? "/" : normalized + "/";
+        var res = await RunAdbAsync(["-s", serial, "shell", $"ls -la {EscapeShellSingleQuote(lsTarget)}"], ct).ConfigureAwait(false);
+        if (!res.Success)
+            throw new InvalidOperationException($"Não foi possível listar '{normalized}': {res.StdErr} {res.StdOut}".Trim());
+        return AdbParser.ParseLsOutput(res.StdOut, normalized);
+    }
+
+    public async Task<AdbCommandResult> CreateRemoteDirectoryAsync(string serial, string remoteDirPath, CancellationToken ct = default)
+    {
+        string normalized = AdbParser.NormalizeRemotePath(remoteDirPath);
+        return await RunAdbAsync(["-s", serial, "shell", $"mkdir -p {EscapeShellSingleQuote(normalized)}"], ct).ConfigureAwait(false);
     }
 
     public async Task<AdbBluetoothInfo> GetBluetoothInfoAsync(string serial, CancellationToken ct = default)

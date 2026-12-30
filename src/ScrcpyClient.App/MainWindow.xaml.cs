@@ -13,6 +13,7 @@ using ScrcpyClient.Adb;
 using ScrcpyClient.Input;
 using ScrcpyClient.Media;
 using ScrcpyClient.Protocol;
+using ScrcpyClient.UI;
 using ScrcpyClient.Updates;
 
 namespace ScrcpyClient;
@@ -1434,6 +1435,41 @@ public partial class MainWindow : Window
         AudioPopup.IsOpen = false;
         var win = new UpdateWindow(Close, _cachedUpdateResult) { Owner = this };
         win.ShowDialog();
+    }
+
+    private AdbDevice? GetTargetDeviceOrWarn()
+    {
+        var device = _activeDevice ?? (DevicesListBox.SelectedItem as AdbDevice);
+        if (device is null || !device.IsOnline)
+        {
+            ShowToast("Selecione um dispositivo Android online primeiro.");
+            return null;
+        }
+        return device;
+    }
+
+    private void OpenFileTransfer_Click(object sender, RoutedEventArgs e)
+    {
+        MorePopup.IsOpen = false;
+        AudioPopup.IsOpen = false;
+        var device = GetTargetDeviceOrWarn();
+        if (device is null)
+            return;
+
+        var win = new FileTransferWindow(_adb, device, initialTabIndex: 0) { Owner = this };
+        win.Show();
+    }
+
+    private void InstallApkMenu_Click(object sender, RoutedEventArgs e)
+    {
+        MorePopup.IsOpen = false;
+        AudioPopup.IsOpen = false;
+        var device = GetTargetDeviceOrWarn();
+        if (device is null)
+            return;
+
+        var win = new FileTransferWindow(_adb, device, initialTabIndex: 1) { Owner = this };
+        win.Show();
     }
 
     private async void DisconnectButton_Click(object sender, RoutedEventArgs e)
